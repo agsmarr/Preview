@@ -47,7 +47,11 @@ app.post("/preview", async (req, res) => {
     return res.status(400).send(page("Paste a URL.", saved, null));
   }
   try {
-    const response = await fetch(url);
+    const target = await fetch(url);
+    if (target.origin !== "https://example.edu") {
+      return res.status(400).send(page("Only club links are able to be previewed.", saved, null))
+    }
+    const response = await fetch(target, {redirect: "error", signal: AbortSignal.timeout(5000)})
     const body = await response.text();
     const card = { url, ...extract(body), status: response.status };
     res.send(page(null, saved, card));
